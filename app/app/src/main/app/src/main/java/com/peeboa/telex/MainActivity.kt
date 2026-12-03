@@ -12,11 +12,13 @@ import android.widget.TextView
 
 class MainActivity : Activity() {
 
-    private var protectionEnabled = true
     private lateinit var statusText: TextView
+    private lateinit var settings: ProtectionSettings
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        settings = ProtectionSettings(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -49,23 +51,20 @@ class MainActivity : Activity() {
             text = "Discovery Protection"
             textSize = 18f
             setTextColor(Color.WHITE)
-            isChecked = true
+
+            isChecked = settings.protectionEnabled
 
             setOnCheckedChangeListener { _, checked ->
-                protectionEnabled = checked
+                settings.protectionEnabled = checked
                 updateStatus()
             }
         }
 
         val info = TextView(this).apply {
-            text = "Protect your access to new groups and channels."
+            text = "Control access to new groups and channels."
             textSize = 14f
             setTextColor(Color.LTGRAY)
             setPadding(0, 25, 0, 25)
-        }
-
-        val settingsButton = Button(this).apply {
-            text = "Settings"
         }
 
         root.addView(title)
@@ -73,14 +72,13 @@ class MainActivity : Activity() {
         root.addView(statusText)
         root.addView(protectionSwitch)
         root.addView(info)
-        root.addView(settingsButton)
 
         setContentView(root)
         updateStatus()
     }
 
     private fun updateStatus() {
-        statusText.text = if (protectionEnabled) {
+        statusText.text = if (settings.protectionEnabled) {
             "PROTECTION ENABLED"
         } else {
             "PROTECTION DISABLED"
